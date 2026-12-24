@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>HSC Study Tracker — Offline</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d2e;--panel2:#19263a;--text:#edf3fb;--muted:#9eafc4;--line:#2b3b52;--accent:#72b7ff;--ok:#64d6a1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+main{max-width:900px;margin:auto;padding:22px 15px 60px}.hero{padding:20px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#172941,#111a2a)}
+h1{font-size:24px;margin:0 0 5px}.sub{color:var(--muted);margin:0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:15px 0}
+.stat,.day{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.stat strong{display:block;font-size:22px}.stat span{color:var(--muted);font-size:12px}
+.progress{height:8px;background:#26364c;border-radius:9px;overflow:hidden;margin-top:10px}.bar{height:100%;width:0;background:var(--ok);transition:width .2s}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.controls input,.controls select,button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+button{cursor:pointer}.day{margin:12px 0}.day.today{border:2px solid var(--accent);box-shadow:0 0 0 2px #72b7ff18}.today-tag{font-size:11px;color:#081523;background:var(--accent);border-radius:20px;padding:3px 8px;font-weight:800;white-space:nowrap}.dayhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}.dayhead h2{font-size:17px;margin:0}.exam{color:#ffd38a;font-size:13px;margin:0 0 10px}
+.slot{display:grid;grid-template-columns:24px 1fr;gap:10px;padding:11px 0;border-top:1px solid var(--line)}.slot input{width:19px;height:19px;accent-color:var(--ok);margin-top:4px}.time{font-size:12px;color:var(--accent);font-weight:700}.subject{font-weight:700}.task{color:#c1cede}.done .subject,.done .task{text-decoration:line-through;opacity:.55}
+.note{color:var(--muted);font-size:13px;margin-top:18px}.pill{font-size:11px;color:#c5d8ee;border:1px solid var(--line);border-radius:30px;padding:3px 8px;white-space:nowrap}
+@media(max-width:520px){h1{font-size:21px}.stats{gap:6px}.stat{padding:10px}.stat strong{font-size:19px}.day{padding:12px}}
+@media print{body{background:white;color:#111}.hero,.day,.stat{background:white;color:#111;border:1px solid #aaa}.sub,.task,.note,.stat span{color:#444}.controls,button{display:none}.exam{color:#754900}}
+</style>
+</head>
+<body><main>
+<section class="hero">
+<h1>HSC Study Tracker</h1>
+<p class="sub">আজকের কাজ সবসময় সবার উপরে · ২৫ ডিসেম্বর ২০২৬ – ২৩ জানুয়ারি ২০২৭ · Offline checklist</p>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<p class="sub" id="progressText">0 / 74 tasks completed</p>
+</section>
+<section class="stats">
+<div class="stat"><strong id="doneCount">0</strong><span>সম্পন্ন</span></div>
+<div class="stat"><strong id="leftCount">90</strong><span>বাকি</span></div>
+<div class="stat"><strong id="percent">0%</strong><span>অগ্রগতি</span></div>
+</section>
+<div class="controls">
+<input id="search" type="search" placeholder="বিষয় / অধ্যায় খুঁজুন">
+<select id="filter"><option value="all">সব দিন</option><option value="pending">বাকি কাজ</option><option value="done">সম্পন্ন দিন</option></select>
+<button id="reset">সব টিক মুছুন</button><button onclick="window.print()">Print</button>
+</div>
+<div id="schedule"></div>
+<p class="note">তোমার টিকগুলো এই ডিভাইসের ব্রাউজারে সেভ হবে। একবার পেজটি ডাউনলোড করে রাখলে ইন্টারনেট ছাড়াই খুলতে পারবে। ব্রাউজারের data/ site data মুছে ফেললে টিকগুলো হারাতে পারে।</p>
+<p class="note"><b>তোমার চূড়ান্ত নির্বাচিত অধ্যায়:</b> Physics 1st: 2, 4, 8, 10 · Physics 2nd: 1, 2, 7, 8, 9 · ICT: 1, 2, 3, 4 · Chemistry 1st: 2, 3, 4 · Chemistry 2nd: 1, 2, 3 · Higher Math 2nd: 2, 3, 4, 7, 8 · Biology 2nd: 3, 4, 5, 6, 11। এই তালিকার বাইরে কোনো নতুন অধ্যায় যোগ করা হয়নি। অধ্যায় শেষ করার সময় অবশ্যই শিক্ষক-নির্বাচিত প্রশ্ন, বোর্ড প্রশ্ন ও MCQ অনুশীলন করবে। কোনো অধ্যায় পরীক্ষায় নিশ্চিত আসবে—এমন নিশ্চয়তা নয়।</p>
+</main>
+<script>
+const days = [{"date":"2026-12-25","label":"Fri, 25 Dec 2026","slots":[{"time":"8:00–10:00 AM","subject":"Physics 1st","task":"Chapter 2 — পড়া + প্রশ্ন সমাধান"},{"time":"3:00–5:00 PM","subject":"Physics 2nd","task":"Chapter 1 — পড়া + প্রশ্ন সমাধান"},{"time":"6:00–8:00 PM","subject":"ICT","task":"Chapter 1 — পড়া + CQ/MCQ"}],"exam":""},{"date":"2026-12-26","label":"Sat, 26 Dec 2026","slots":[{"time":"8:00–10:00 AM","subject":"Physics 1st","task":"Chapter 4 — পড়া + প্রশ্ন সমাধান"},{"time":"3:00–5:00 PM","subject":"Physics 2nd","task":"Chapter 2 — পড়া + প্রশ্ন সমাধান"},{"time":"6:00–8:00 PM","subject":"ICT","task":"Chapter 2 — পড়া + CQ/MCQ"}],"exam":""},{"date":"2026-12-27","label":"Sun, 27 Dec 2026","slots":[{"time":"8:00–10:00 AM","subject":"Physics 1st","task":"Chapter 8 — পড়া + প্রশ্ন সমাধান"},{"time":"3:00–5:00 PM","subject":"Physics 2nd","task":"Chapter 7 — পড়া + প্রশ্ন সমাধান"},{"time":"6:00–8:00 PM","subject":"ICT","task":"Chapter 3 — পড়া + CQ/MCQ"}],"exam":""},{"date":"2026-12-28","label":"Mon, 28 Dec 2026","slots":[{"time":"8:00–10:00 AM","subject":"Physics 2nd","task":"Chapter 8 — পড়া + প্রশ্ন সমাধান"},{"time":"3:00–5:00 PM","subject":"Chemistry 1st","task":"Chapter 2 — পড়া + প্রশ্ন সমাধান"},{"time":"6:00–8:00 PM","subject":"Chemistry 2nd","task":"Chapter 1 — পড়া + প্রশ্ন সমাধান"}],"exam":""},{"date":"2026-12-29","label":"Tue, 29 Dec 2026","slots":[{"time":"8:00–10:00 AM","subject":"Chemistry 1st","task":"Chapter 3 — পড়া + প্রশ্ন সমাধান"},{"time":"3:00–5:00 PM","subject":"Chemistry 2nd","task":"Chapter 2 — পড়া + প্রশ্ন সমাধান"},{"time":"6:00–8:00 PM","subject":"Higher Math 2nd","task":"Chapter 2 — অঙ্ক অনুশীলন"}],"exam":""},{"date":"2026-12-30","label":"Wed, 30 Dec 2026","slots":[{"time":"8:00–10:00 AM","subject":"Higher Math 2nd","task":"Chapter 3 — অঙ্ক অনুশীলন"},{"time":"3:00–5:00 PM","subject":"Higher Math 2nd","task":"Chapter 4 — অঙ্ক অনুশীলন"},{"time":"6:00–8:00 PM","subject":"Biology 2nd","task":"Chapter 3 — পড়া + CQ/MCQ"}],"exam":""},{"date":"2026-12-31","label":"Thu, 31 Dec 2026","slots":[{"time":"8:00–10:00 AM","subject":"Higher Math 2nd","task":"Chapter 7 — অঙ্ক অনুশীলন"},{"time":"3:00–5:00 PM","subject":"Biology 2nd","task":"Chapter 4 — পড়া + CQ/MCQ"},{"time":"6:00–8:00 PM","subject":"Biology 2nd","task":"Chapter 5 — পড়া + CQ/MCQ"}],"exam":""},{"date":"2027-01-01","label":"Fri, 01 Jan 2027","slots":[{"time":"8:00–10:00 AM","subject":"Chemistry 1st","task":"Chapter 2–3 — CQ/MCQ ও বোর্ড প্রশ্ন অনুশীলন"},{"time":"3:00–5:00 PM","subject":"Chemistry 2nd","task":"Chapter 1–2 — CQ/MCQ ও বোর্ড প্রশ্ন অনুশীলন"},{"time":"6:00–8:00 PM","subject":"Biology 2nd","task":"Chapter 3–5 — CQ/MCQ ও বোর্ড প্রশ্ন অনুশীলন"}],"exam":""},{"date":"2027-01-02","label":"Sat, 02 Jan 2027","slots":[{"time":"","subject":"English 1st","task":"পরীক্ষার আগের দিনের রিভিশন"}],"exam":""},{"date":"2027-01-03","label":"Sun, 03 Jan 2027","slots":[{"time":"8:00–10:00 AM","subject":"English 1st","task":"পরীক্ষার দিনের শেষ রিভিশন"},{"time":"6:00–8:00 PM","subject":"English 2nd","task":"পরবর্তী পরীক্ষার প্রস্তুতি"}],"exam":"English 1st exam"},{"date":"2027-01-04","label":"Mon, 04 Jan 2027","slots":[{"time":"","subject":"English 2nd","task":"পরীক্ষার আগের দিনের রিভিশন"}],"exam":""},{"date":"2027-01-05","label":"Tue, 05 Jan 2027","slots":[{"time":"8:00–10:00 AM","subject":"English 2nd","task":"পরীক্ষার দিনের শেষ রিভিশন"},{"time":"6:00–8:00 PM","subject":"Physics 1st","task":"Chapter 10 — পড়া + প্রশ্ন সমাধান"}],"exam":"English 2nd exam"},{"date":"2027-01-06","label":"Wed, 06 Jan 2027","slots":[{"time":"","subject":"Physics 1st","task":"নির্বাচিত Chapter 2, 4, 8, 10 — সূত্র, CQ/MCQ ও বোর্ড প্রশ্ন রিভিশন"}],"exam":""},{"date":"2027-01-07","label":"Thu, 07 Jan 2027","slots":[{"time":"8:00–10:00 AM","subject":"Physics 1st","task":"পরীক্ষার দিনের শেষ রিভিশন"},{"time":"6:00–8:00 PM","subject":"Physics 2nd","task":"Chapter 9 — পড়া + প্রশ্ন সমাধান"}],"exam":"Physics 1st exam"},{"date":"2027-01-08","label":"Fri, 08 Jan 2027","slots":[{"time":"","subject":"Physics 2nd","task":"নির্বাচিত Chapter 1, 2, 7, 8, 9 — সূত্র, CQ/MCQ ও বোর্ড প্রশ্ন রিভিশন"}],"exam":""},{"date":"2027-01-09","label":"Sat, 09 Jan 2027","slots":[{"time":"8:00–10:00 AM","subject":"Physics 2nd","task":"পরীক্ষার দিনের শেষ রিভিশন"},{"time":"6:00–8:00 PM","subject":"Bangla 2nd","task":"পরবর্তী পরীক্ষার প্রস্তুতি"}],"exam":"Physics 2nd exam"},{"date":"2027-01-10","label":"Sun, 10 Jan 2027","slots":[{"time":"","subject":"Bangla 2nd","task":"পরীক্ষার আগের দিনের রিভিশন"}],"exam":""},{"date":"2027-01-11","label":"Mon, 11 Jan 2027","slots":[{"time":"8:00–10:00 AM","subject":"Bangla 2nd","task":"পরীক্ষার দিনের শেষ রিভিশন"},{"time":"6:00–8:00 PM","subject":"ICT","task":"Chapter 4 — HTML, table, list, image ও hyperlink অনুশীলন"}],"exam":"Bangla 2nd exam"},{"date":"2027-01-12","label":"Tue, 12 Jan 2027","slots":[{"time":"","subject":"ICT","task":"নির্বাচিত Chapter 1, 2, 3, 4 — CQ/MCQ ও বোর্ড প্রশ্ন রিভিশন"}],"exam":""},{"date":"2027-01-13","label":"Wed, 13 Jan 2027","slots":[{"time":"8:00–10:00 AM","subject":"ICT","task":"পরীক্ষার দিনের শেষ রিভিশন"},{"time":"6:00–8:00 PM","subject":"Chemistry 1st","task":"Chapter 4 — পড়া + প্রশ্ন সমাধান"}],"exam":"ICT exam"},{"date":"2027-01-14","label":"Thu, 14 Jan 2027","slots":[{"time":"8:00–10:00 AM","subject":"Chemistry 1st","task":"নির্বাচিত Chapter 2, 3, 4 — CQ/MCQ ও বোর্ড প্রশ্ন অনুশীলন"},{"time":"3:00–5:00 PM","subject":"Chemistry 2nd","task":"নির্বাচিত Chapter 1, 2, 3 — CQ/MCQ ও বোর্ড প্রশ্ন অনুশীলন"},{"time":"6:00–8:00 PM","subject":"Biology 2nd","task":"Chapter 6 — পড়া + CQ/MCQ"}],"exam":""},{"date":"2027-01-15","label":"Fri, 15 Jan 2027","slots":[{"time":"","subject":"Chemistry 1st","task":"নির্বাচিত Chapter 2, 3, 4 — পরীক্ষার আগের দিনের রিভিশন"}],"exam":""},{"date":"2027-01-16","label":"Sat, 16 Jan 2027","slots":[{"time":"8:00–10:00 AM","subject":"Chemistry 1st","task":"পরীক্ষার দিনের শেষ রিভিশন"},{"time":"6:00–8:00 PM","subject":"Chemistry 2nd","task":"Chapter 3 — পড়া + প্রশ্ন সমাধান"}],"exam":"Chemistry 1st exam"},{"date":"2027-01-17","label":"Sun, 17 Jan 2027","slots":[{"time":"","subject":"Chemistry 2nd","task":"নির্বাচিত Chapter 1, 2, 3 — পরীক্ষার আগের দিনের রিভিশন"}],"exam":""},{"date":"2027-01-18","label":"Mon, 18 Jan 2027","slots":[{"time":"8:00–10:00 AM","subject":"Chemistry 2nd","task":"পরীক্ষার দিনের শেষ রিভিশন"},{"time":"6:00–8:00 PM","subject":"Higher Math 2nd","task":"Chapter 8 — অঙ্ক অনুশীলন"}],"exam":"Chemistry 2nd exam"},{"date":"2027-01-19","label":"Tue, 19 Jan 2027","slots":[{"time":"","subject":"Higher Math 2nd","task":"নির্বাচিত Chapter 2, 3, 4, 7, 8 — সূত্র ও নির্বাচিত অঙ্ক রিভিশন"}],"exam":""},{"date":"2027-01-20","label":"Wed, 20 Jan 2027","slots":[{"time":"8:00–10:00 AM","subject":"Higher Math 2nd","task":"পরীক্ষার দিনের শেষ রিভিশন"},{"time":"6:00–8:00 PM","subject":"Biology 2nd","task":"Chapter 11 — পড়া + CQ/MCQ"}],"exam":"Higher Math 2nd exam"},{"date":"2027-01-21","label":"Thu, 21 Jan 2027","slots":[{"time":"8:00–10:00 AM","subject":"Biology 2nd","task":"নির্বাচিত Chapter 3 ও 4 — CQ/MCQ ও বোর্ড প্রশ্ন অনুশীলন"},{"time":"3:00–5:00 PM","subject":"Biology 2nd","task":"নির্বাচিত Chapter 5 ও 6 — CQ/MCQ ও বোর্ড প্রশ্ন অনুশীলন"},{"time":"6:00–8:00 PM","subject":"Biology 2nd","task":"Chapter 11 — গুরুত্বপূর্ণ প্রশ্ন ও দুর্বল অংশ রিভিশন"}],"exam":""},{"date":"2027-01-22","label":"Fri, 22 Jan 2027","slots":[{"time":"","subject":"Biology 2nd","task":"নির্বাচিত Chapter 3, 4, 5, 6, 11 — পরীক্ষার আগের দিনের পূর্ণ রিভিশন"}],"exam":""},{"date":"2027-01-23","label":"Sat, 23 Jan 2027","slots":[{"time":"","subject":"Biology 2nd","task":"পরীক্ষা — Biology 2nd Paper"}],"exam":"Biology 2nd Paper exam"}];
+const examDay = {"date": "2027-01-23", "label": "Sat, 23 Jan 2027", "slots": [], "exam": "Biology 2nd Paper exam — পরীক্ষার দিন।"};
+const storeKey='hsc-offline-tracker-v2';
+let checked={};try{checked=JSON.parse(localStorage.getItem(storeKey)||'{}')}catch(e){}
+const el=id=>document.getElementById(id);
+function save(){localStorage.setItem(storeKey,JSON.stringify(checked));render()}
+function render(){
+ const q=el('search').value.toLowerCase(), f=el('filter').value;
+ let total=0,done=0; days.forEach(d=>d.slots.forEach((s,i)=>{total++;if(checked[d.date+'-'+i])done++}));
+ el('doneCount').textContent=done;el('leftCount').textContent=total-done;el('percent').textContent=Math.round(done/total*100)+'%';el('bar').style.width=(done/total*100)+'%';el('progressText').textContent=done+' / '+total+' tasks completed';
+ el('schedule').innerHTML='';
+ const now=new Date(), todayKey=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+ const ordered=[...days].sort((a,b)=>(a.date===todayKey?-1:b.date===todayKey?1:a.date.localeCompare(b.date)));
+ ordered.forEach(d=>{
+  const n=d.slots.filter((s,i)=>checked[d.date+'-'+i]).length;
+  if(f==='pending'&&n===d.slots.length)return;if(f==='done'&&n!==d.slots.length)return;
+  const matches=d.slots.some(s=>(s.subject+' '+s.task).toLowerCase().includes(q));
+  if(q&&!matches&&!d.label.toLowerCase().includes(q))return;
+  const isToday=d.date===todayKey;const card=document.createElement('section');card.className='day'+(isToday?' today':'');
+  const head=document.createElement('div');head.className='dayhead';
+  const h=document.createElement('h2');h.textContent=d.label;
+  const p=document.createElement('span');p.className='pill';p.textContent=n+'/'+d.slots.length+' done';
+  head.append(h);if(isToday){const tag=document.createElement('span');tag.className='today-tag';tag.textContent='আজকের কাজ';head.append(tag)}head.append(p);card.append(head);
+  if(d.exam){const ex=document.createElement('p');ex.className='exam';ex.textContent='পরীক্ষা: '+d.exam;card.append(ex)}
+  d.slots.forEach((s,i)=>{
+   if(q&&!(s.subject+' '+s.task).toLowerCase().includes(q)&&!d.label.toLowerCase().includes(q))return;
+   const key=d.date+'-'+i,wrap=document.createElement('label');wrap.className='slot'+(checked[key]?' done':'');
+   const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!checked[key];cb.addEventListener('change',()=>{checked[key]=cb.checked;save()});
+   const content=document.createElement('div'),time=document.createElement('div'),subject=document.createElement('div'),task=document.createElement('div');
+   time.className='time';time.textContent=s.time;if(!s.time)time.style.display='none';subject.className='subject';subject.textContent=s.subject;task.className='task';task.textContent=s.task;
+   content.append(time,subject,task);wrap.append(cb,content);card.append(wrap);
+  });
+  el('schedule').append(card);
+ });
+}
+el('search').addEventListener('input',render);el('filter').addEventListener('change',render);
+el('reset').addEventListener('click',()=>{if(confirm('সব টিক মুছে ফেলবে?')){checked={};save()}});
+render();
+</script></body></html>
